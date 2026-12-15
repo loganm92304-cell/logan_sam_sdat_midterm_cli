@@ -1,6 +1,7 @@
 package com.keyin.service;
 
 import com.keyin.client.HTTPClientService;
+import com.keyin.model.Airport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +24,48 @@ public class AirportCLIServiceTest {
     @BeforeEach
     void setUp() {
         cliService = new AirportCLIService(mockHttpClient);
+    }
+
+    @Test
+    void testSwitchAirportAndViewArrivalsAndDepartures() throws Exception {
+        String airportsJson = "["
+                + "{\"id\":1,\"name\":\"St. John's International\",\"code\":\"YYT\"},"
+                + "{\"id\":2,\"name\":\"Halifax Stanfield\",\"code\":\"YHZ\"}"
+                + "]";
+        String arrivalsJson = "[{"
+                + "\"id\":50,\"flightNumber\":\"AC602\",\"movementType\":\"ARRIVAL\","
+                + "\"scheduledTime\":\"14:30\",\"status\":\"On Time\","
+                + "\"airline\":{\"id\":5,\"name\":\"Air Canada\",\"code\":\"AC\"},"
+                + "\"gate\":{\"id\":9,\"gateNumber\":\"B4\",\"terminal\":\"1\"},"
+                + "\"aircraft\":{\"id\":100,\"type\":\"Boeing 737\",\"airlineName\":\"Air Canada\",\"numberOfPassengers\":180}"
+                + "}]";
+        String departuresJson = "[{"
+                + "\"id\":51,\"flightNumber\":\"WS310\",\"movementType\":\"DEPARTURE\","
+                + "\"scheduledTime\":\"16:15\",\"status\":\"Boarding\","
+                + "\"airline\":{\"id\":6,\"name\":\"WestJet\",\"code\":\"WS\"},"
+                + "\"gate\":{\"id\":11,\"gateNumber\":\"A2\",\"terminal\":\"1\"},"
+                + "\"aircraft\":{\"id\":101,\"type\":\"Airbus A320\",\"airlineName\":\"WestJet\",\"numberOfPassengers\":150}"
+                + "}]";
+
+        when(mockHttpClient.get("/airports")).thenReturn(airportsJson);
+        when(mockHttpClient.get("/api/airports/2/arrivals")).thenReturn(arrivalsJson);
+        when(mockHttpClient.get("/api/airports/2/departures")).thenReturn(departuresJson);
+
+        Airport switched = cliService.selectAirportById(2L);
+        assertEquals("YHZ", switched.getCode());
+        assertEquals(2L, cliService.getSelectedAirport().getId());
+
+        List<String> arrivals = cliService.getArrivalsForAirport(2L);
+        assertEquals(1, arrivals.size());
+        assertTrue(arrivals.get(0).contains("AC602"));
+        assertTrue(arrivals.get(0).contains("Air Canada"));
+        assertTrue(arrivals.get(0).contains("Gate B4"));
+
+        List<String> departures = cliService.getDeparturesForAirport(2L);
+        assertEquals(1, departures.size());
+        assertTrue(departures.get(0).contains("WS310"));
+        assertTrue(departures.get(0).contains("WestJet"));
+        assertTrue(departures.get(0).contains("Gate A2"));
     }
 
     @Test
