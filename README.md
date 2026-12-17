@@ -109,3 +109,11 @@ for internal batch processing or lightweight endpoints where pagination overhead
 Choose Page (as implemented in our paginated endpoints) whenever building a user-facing client 
 interface that requires pagination controls (such as "Next/Previous" buttons, page numbers, or 
 "Page X of Y" displays).
+
+---
+
+## React Web Frontend
+
+The `frontend/` directory contains a React dashboard for the flight operations API, including an airport arrivals/departures board and CRUD screens for cities, airports, passengers, aircraft, airlines, gates, and flights.
+
+Start the API, then follow [`frontend/README.md`](./frontend/README.md) to install the frontend dependencies and run the Vite development server.
